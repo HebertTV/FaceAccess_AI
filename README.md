@@ -1,26 +1,30 @@
 # FaceAccess AI 🔐
 
-## Descripción
+Sistema de verificación facial desarrollado con Python,
+DeepFace, Streamlit y SQLite.
+
+## 📌 Descripción
 
 FaceAccess AI es una aplicación de visión por computadora
 que permite registrar usuarios e iniciar sesión mediante
-verificación facial utilizando redes neuronales
+verificación facial, utilizando redes neuronales
 previamente entrenadas.
 
-El proyecto fue desarrollado como parte de la Ingeniería
+Este proyecto fue desarrollado como parte de la Ingeniería
 en Inteligencia Artificial de Hybridge.
 
-## Funcionalidades
+## 🚀 Funcionalidades
 
-- Registro de usuarios mediante fotografías o cámara web.
-- Verificación facial con DeepFace.
-- Validación de imágenes y detección de rostros.
+- Registro de usuarios mediante cámara web o fotografías.
+- Verificación facial utilizando DeepFace.
+- Detección y validación de rostros.
 - Inicio y cierre de sesión.
-- Almacenamiento persistente mediante SQLite.
-- Historial de intentos de acceso.
-- Dashboard de actividad del usuario.
+- Almacenamiento de usuarios mediante SQLite.
+- Registro de intentos de acceso concedidos y denegados.
+- Dashboard con indicadores e historial de actividad.
+- Almacenamiento local de fotografías.
 
-## Tecnologías utilizadas
+## 🛠️ Tecnologías utilizadas
 
 | Tecnología | Propósito |
 |---|---|
@@ -33,110 +37,177 @@ en Inteligencia Artificial de Hybridge.
 | Pandas | Análisis de registros |
 | NumPy | Manipulación de imágenes |
 
-## Arquitectura
+## 📂 Estructura del proyecto
 
-El proyecto utiliza una arquitectura modular que separa
-la interfaz gráfica, la lógica de verificación facial
-y la gestión de la base de datos.
+```text
+FaceAccess_AI/
+├── app.py
+├── database.py
+├── facial_recognition.py
+├── test_database.py
+├── test_verification.py
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
 
-- app.py: interfaz gráfica.
-- facial_recognition.py: procesamiento y verificación facial.
-- database.py: persistencia y consultas SQL.
-- test_verification.py: prueba del modelo neuronal.
-- test_database.py: prueba de integración con SQLite.
-- requirements.txt: dependencias del proyecto.
+La carpeta `data/` se genera localmente y no se incluye
+en el repositorio por motivos de privacidad.
 
-## Instalación
+## ⚙️ Instalación
 
-Clonar el repositorio:
+### 1. Clonar el repositorio
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/HebertTV/FaceAccess_AI.git
 cd FaceAccess_AI
 ```
 
-Crear un entorno virtual:
+### 2. Crear un entorno virtual
 
 ```bash
 python -m venv .venv
 ```
 
-Activar el entorno virtual en Windows con Git Bash:
+### 3. Activar el entorno virtual
+
+Windows con Git Bash:
 
 ```bash
 source .venv/Scripts/activate
 ```
 
-Para Linux o macOS:
+Windows con PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Linux o macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Instalar las dependencias:
+### 4. Instalar las dependencias
 
 ```bash
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## Ejecución
+## ▶️ Ejecución
+
+Ejecutar el siguiente comando:
 
 ```bash
 python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Abrir la aplicación en:
+Acceder desde el navegador a:
 
 http://127.0.0.1:8501
 
-Durante la primera verificación, DeepFace descargará
-automáticamente los pesos del modelo neuronal.
-Se requiere conexión a Internet para esta descarga.
+Durante la primera verificación facial, DeepFace descargará
+automáticamente los pesos del modelo neuronal FaceNet512.
+Este proceso requiere una conexión a Internet y puede
+tardar algunos minutos.
 
-## Uso
+## 👤 Guía de uso
+
+### Registro
 
 1. Seleccionar la opción Registrarse.
 2. Introducir un nombre de usuario.
-3. Capturar o cargar una fotografía.
-4. Aceptar el consentimiento y registrar el usuario.
-5. Iniciar sesión mediante una segunda captura facial.
-6. Consultar el historial de accesos.
+3. Capturar una fotografía mediante la cámara web
+   o cargar una imagen.
+4. Aceptar el consentimiento.
+5. Presionar Registrarme.
 
-## Funcionamiento del modelo
+### Inicio de sesión
 
-FaceNet512 transforma los rostros en vectores numéricos
-denominados embeddings.
+1. Seleccionar Iniciar sesión.
+2. Introducir el nombre de usuario registrado.
+3. Capturar o cargar una nueva fotografía.
+4. Presionar Verificar identidad.
+5. Acceder al dashboard si la verificación es exitosa.
 
-La aplicación utiliza la distancia coseno para determinar
-la similitud entre dos representaciones faciales y decide
-si existe una coincidencia según el umbral del modelo.
+## 🧠 Funcionamiento de la inteligencia artificial
 
-## Pruebas adicionales
+La aplicación utiliza FaceNet512, una red neuronal
+preentrenada que transforma las características de
+un rostro en un vector numérico de 512 dimensiones,
+conocido como embedding.
 
-Para ejecutar los archivos de prueba independientes,
-crear localmente las siguientes rutas con fotografías
-propias, autorizadas o sintéticas:
+DeepFace compara los embeddings de la fotografía
+registrada y la fotografía capturada utilizando la
+distancia coseno.
 
-- data/test/foto1.jpg
-- data/test/foto2.jpg
+Si la distancia es igual o inferior al umbral
+establecido por el modelo, se acepta la coincidencia.
+De lo contrario, se deniega el acceso.
+
+## 🗄️ Base de datos
+
+La aplicación utiliza SQLite para almacenar información
+mediante dos tablas principales:
+
+- users: información de los usuarios registrados.
+- access_logs: historial de intentos de acceso.
+
+Las consultas SQL utilizan parámetros para reducir
+el riesgo de inyección SQL.
+
+## 🧪 Pruebas
+
+La aplicación permite comprobar los siguientes escenarios:
+
+- Registro de usuarios nuevos.
+- Prevención de usuarios duplicados.
+- Verificación de fotografías del mismo rostro.
+- Comparación de rostros diferentes.
+- Validación de imágenes sin rostros.
+- Consulta del historial de accesos.
+- Cierre de sesión.
+
+Para ejecutar las pruebas independientes, colocar dos
+fotografías propias, autorizadas o sintéticas en:
+
+```text
+data/test/foto1.jpg
+data/test/foto2.jpg
+```
+
+Ejecutar:
 
 ```bash
 python test_verification.py
 python test_database.py
 ```
 
-## Privacidad y limitaciones
+## 🔒 Privacidad y limitaciones
 
-Las fotografías y los registros se almacenan localmente
-y están excluidos del repositorio mediante .gitignore.
+Las fotografías y la base de datos se almacenan
+localmente y se excluyen del repositorio mediante
+el archivo .gitignore.
 
-Este proyecto es un prototipo académico. No incorpora
-controles de seguridad biométrica de producción,
-cifrado de fotografías ni detección de suplantación.
+FaceAccess AI es un prototipo académico y no debe
+utilizarse como sistema de autenticación en producción,
+ya que no incorpora cifrado biométrico, detección
+de suplantación ni controles avanzados de seguridad.
 
-## Autor
+## 👨‍💻 Autor
 
-Hebert Toledo
+**Hebert Toledo**
 
 Estudiante de Ingeniería en Inteligencia Artificial
-| Hybridge
+— Hybridge.
+
+- GitHub: https://github.com/HebertTV
+- LinkedIn: https://www.linkedin.com/in/heberttoledo-dataanalyst/
+
+---
+
+Proyecto académico desarrollado para aplicar técnicas
+de inteligencia artificial y visión por computadora
+en una aplicación funcional.
